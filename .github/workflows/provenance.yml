@@ -1,0 +1,19 @@
+name: Empaquetar nodo ROS 2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  empaquetar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener el código del commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Crear el archivo comprimido
+        run: |
+          git archive --format=tar.gz --output=robot-demo.tar.gz \
+            "$GITHUB_SHA" ros2-demo/robot_node.py

@@ -1,0 +1,5 @@
+FROM practica1-ros2:demo
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade linux-libc-dev=6.8.0-163.163 \
+    && rm -rf /var/lib/apt/lists/*
