@@ -79,7 +79,8 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/seguridad.yml" \
             --source-digest "$GITHUB_SHA" \
-            | tee evidencia/verificacion-procedencia.txt
+            --format json > evidencia/verificacion-procedencia.json
+          echo "Procedencia verificada para la imagen de esta ejecución."
 
       - name: Bloquear si hay avisos altos o críticos
         run: |

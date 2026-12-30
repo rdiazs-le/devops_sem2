@@ -252,3 +252,21 @@ La regla cuenta los avisos HIGH y CRITICAL de los dos escaneos. Si encuentra alg
 
 En la ejecución 52670803188, Trivy encontró 403 avisos de esos niveles: 385 altos y 18 críticos, todos en el informe de la imagen. El flujo se bloqueó como estaba previsto y los tres informes quedaron disponibles para descargar.
 
+### Comprobar la procedencia antes del despliegue
+
+Guardamos la imagen que acabamos de escanear en `imagen-ros2.tar.gz`. GitHub Actions generó su atestación, un comprobante que dice qué flujo y qué commit crearon el archivo. Después, `gh attestation verify` comprobó que la huella, el repositorio, el flujo y el commit coincidían con lo esperado.
+
+En la ejecución 52672106737, la procedencia se verificó correctamente, pero el flujo volvió a encontrar 403 avisos altos o críticos. Por eso GitHub omitió el paso de autorizar el despliegue de prueba. Los informes, la huella de la imagen y la atestación quedaron en "informes-seguridad". GitHub registró que la comprobación pasó. El archivo de texto estaba vacío, así que ajustamos el flujo local para que las próximas ejecuciones guarden el resultado en JSON.
+
+### Autorización
+
+Solo se autoriza si la comprobación de procedencia pasa y los informes contienen cero avisos altos o críticos. En esta ejecución la decisión fue no autorizar el despliegue.
+
+
+## Recomendación final de despliegue
+
+La recomendación es mantener bloqueado el despliegue de la imagen analizada. GitHub confirmó de dónde salió la imagen y el nodo arrancó, pero el escaneo encontró 385 avisos altos y 18 críticos. El siguiente paso sería revisar cuáles afectan al entorno de uso, aplicar las correcciones disponibles y volver a escanear la imagen.
+
+
+## Use of AI
+Se ha empleado la IA como copiloto para entender a fondo cómo usar las diferentes herramientas y repasar si las acciones que estaba llevando a cabo eran las correctas. También se ha usado para escribir correctamente los comandos de terminal y los archicos .yaml. 
