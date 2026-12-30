@@ -5,6 +5,8 @@ on:
 
 permissions:
   contents: read
+  id-token: write
+  attestations: write
 
 jobs:
   analizar:
@@ -52,6 +54,33 @@ jobs:
           output-file: evidencia/sbom.cdx.json
           upload-artifact: 'false'
 
+
+      - name: Guardar la imagen en un archivo
+        shell: bash
+        run: |
+          docker save practica1-ros2:demo | gzip -n > imagen-ros2.tar.gz
+          sha256sum imagen-ros2.tar.gz > evidencia/imagen.sha256
+
+      - name: Crear el comprobante de procedencia
+        id: procedencia
+        uses: actions/attest@v4
+        with:
+          subject-path: imagen-ros2.tar.gz
+
+      - name: Comprobar la procedencia
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE_PATH: ${{ steps.procedencia.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE_PATH" evidencia/procedencia.json
+          gh attestation verify imagen-ros2.tar.gz \
+            --bundle evidencia/procedencia.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/seguridad.yml" \
+            --source-digest "$GITHUB_SHA" \
+            | tee evidencia/verificacion-procedencia.txt
+
       - name: Bloquear si hay avisos altos o críticos
         run: |
           jq -e -s 'length == 2 and all(.[]; .SchemaVersion == 2)' \
@@ -67,6 +96,9 @@ jobs:
             echo "Bloqueado: hay avisos altos o críticos."
             exit 1
           fi
+
+      - name: Autorizar el despliegue de prueba
+        run: echo "La imagen está autorizada para el despliegue de prueba."
 
       - name: Guardar los tres informes
         if: always()

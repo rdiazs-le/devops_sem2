@@ -238,3 +238,17 @@ En la ejecución 52665685169, GitHub creó un nuevo robot-demo.tar.gz. También 
 
 Descargamos el archivo en evidencia-github/robot-demo.tar.gz y lo comprobamos con "gh attestation verify". El mensaje "Verification succeeded!" confirmó que se creó en el repositorio "rdiazs-le/devops_sem2", con el flujo ".github/workflows/provenance.yml" de la rama "main" y el commit `5a40a3eccb1a0f69338e7733fcca684446bde4d3`.
 
+## Parte 4 · Automatizar los controles en GitHub Actions
+
+### Construir la imagen y guardar los resultados
+
+El flujo .github/workflows/seguridad.yml se lanza manualmente. Trivy analiza la carpeta del código. Después, Docker construye la imagen y prueba que el nodo muestra "Supply chain demo". Trivy analiza también la imagen y Syft genera su inventario de paquetes.
+
+GitHub guarda los tres archivos en informes-seguridad: trivy-codigo.json, trivy-imagen.json y sbom.cdx.json. El paso que los guarda tiene if: always() para que sigan disponibles aunque falle otro paso.
+
+### Bloquear el avance si hay avisos altos o críticos
+
+La regla cuenta los avisos HIGH y CRITICAL de los dos escaneos. Si encuentra alguno, marca ese paso como fallido con "exit 1".
+
+En la ejecución 52670803188, Trivy encontró 403 avisos de esos niveles: 385 altos y 18 críticos, todos en el informe de la imagen. El flujo se bloqueó como estaba previsto y los tres informes quedaron disponibles para descargar.
+
