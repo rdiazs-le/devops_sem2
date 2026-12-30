@@ -1,0 +1,20 @@
+name: Seguridad del nodo ROS 2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v6
+
+      - name: Construir la imagen Docker
+        run: docker build -t practica1-ros2:demo ./ros2-demo
+
+      - name: Probar que el nodo arranca
+        run: docker run --rm --network none practica1-ros2:demo

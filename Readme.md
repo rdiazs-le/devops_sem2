@@ -228,6 +228,13 @@ Guardamos la firma en robot-demo.bundle.json, junto al comprimido. Para comproba
 
 ### 4. Cambiar una copia y repetir la comprobación
 
-Hicimos una copia llamada `robot-demo-modificado.tar.gz` y añadimos un salto de línea al final. El archivo original quedó intacto.
+Hicimos una copia llamada robot-demo-modificado.tar.gz y añadimos un salto de línea al final. El archivo original quedó intacto.
 
-Volvimos a usar la firma del original para comprobar la copia. Cosign respondió `invalid signature` y devolvió el código `1`. Eso confirma que la firma ya no coincide con la copia, aunque solo hayamos añadido un byte.
+Volvimos a usar la firma del original para comprobar la copia. Cosign respondió invalid signature y devolvió el código 1. Eso confirma que la firma ya no coincide con la copia, aunque solo hayamos añadido un byte.
+
+### 5. Generar y comprobar la procedencia
+
+En la ejecución 52665685169, GitHub creó un nuevo robot-demo.tar.gz. También creó un comprobante que dice de qué versión del código salió el archivo y qué flujo lo creó, la atestación.
+
+Descargamos el archivo en evidencia-github/robot-demo.tar.gz y lo comprobamos con "gh attestation verify". El mensaje "Verification succeeded!" confirmó que se creó en el repositorio "rdiazs-le/devops_sem2", con el flujo ".github/workflows/provenance.yml" de la rama "main" y el commit `5a40a3eccb1a0f69338e7733fcca684446bde4d3`.
+
