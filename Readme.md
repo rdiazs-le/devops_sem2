@@ -198,3 +198,36 @@ diff -U 0 --label imagen-original --label imagen-actualizada \
 La salida mostró una línea con "-" para linux-libc-dev 6.8.0-151.151 y una con "+" para linux-libc-dev 6.8.0-163.163. Eso significa que la versión de ese paquete fue el único cambio en las listas comparadas.
 
 En esta parte comprobamos qué versión quedó instalada y que el nodo seguía arrancando. Para saber qué avisos de seguridad desaparecieron haría falta pasar Trivy a la imagen actualizada. 
+
+## Parte 3 · Integridad y procedencia
+
+### 1. Identificar el repositorio, el commit y el flujo de trabajo
+
+El repositorio es https://github.com/rdiazs-le/devops_sem2 y la rama usada es main. El commit es c120b38afe8be662d3aa9a34a9e75faf47bfd84c.
+
+El flujo .github/workflows/provenance.yml se lanza manualmente en GitHub Actions. Toma ros2-demo/robot_node.py del commit seleccionado y lo empaqueta en robot-demo.tar.gz.
+
+### 2. Calcular el SHA-256 del archivo
+
+Con git archive creamos robot-demo.tar.gz a partir del commit anterior. Calculamos su SHA-256 con `sha256sum robot-demo.tar.gz | tee robot-demo.sha256` y guardamos esta huella en robot-demo.sha256:
+
+```text
+7ccdb996f92459d40aaed9115f8f91fa98cd6347000ceb051c5710d1f2a54f2b
+```
+
+Al ejecutar `sha256sum -c robot-demo.sha256` salió `robot-demo.tar.gz: OK`, así que la huella guardada coincide con el archivo.
+
+### 3. Firmar el archivo y comprobar la firma
+
+Usamos Cosign para firmar `robot-demo.tar.gz`. Cosign creó dos claves:
+
+- La clave privada sirve para firmar. La guardamos en ~/.local/share/practica1-cosign/cosign.key, fuera del repositorio.
+- La clave pública sirve para comprobar la firma. Dejamos una copia en cosign.pub, en la carpeta de la práctica.
+
+Guardamos la firma en robot-demo.bundle.json, junto al comprimido. Para comprobarla, le dimos a Cosign el comprimido, la firma y la clave pública. Respondió Verified OK: el archivo que comprobamos coincide con el que firmamos.
+
+### 4. Cambiar una copia y repetir la comprobación
+
+Hicimos una copia llamada `robot-demo-modificado.tar.gz` y añadimos un salto de línea al final. El archivo original quedó intacto.
+
+Volvimos a usar la firma del original para comprobar la copia. Cosign respondió `invalid signature` y devolvió el código `1`. Eso confirma que la firma ya no coincide con la copia, aunque solo hayamos añadido un byte.
