@@ -13,8 +13,48 @@ jobs:
       - name: Obtener el código
         uses: actions/checkout@v6
 
+      - name: Crear la carpeta de resultados
+        run: mkdir -p evidencia
+
+      - name: Escanear el código con Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: fs
+          scan-ref: ros2-demo
+          scanners: vuln
+          format: json
+          output: evidencia/trivy-codigo.json
+          exit-code: '0'
+
       - name: Construir la imagen Docker
         run: docker build -t practica1-ros2:demo ./ros2-demo
 
       - name: Probar que el nodo arranca
         run: docker run --rm --network none practica1-ros2:demo
+
+      - name: Escanear la imagen con Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          skip-setup-trivy: 'true'
+          scan-type: image
+          image-ref: practica1-ros2:demo
+          scanners: vuln
+          format: json
+          output: evidencia/trivy-imagen.json
+          exit-code: '0'
+
+      - name: Generar el inventario de la imagen con Syft
+        uses: anchore/sbom-action@v0.24.4
+        with:
+          image: practica1-ros2:demo
+          format: cyclonedx-json
+          output-file: evidencia/sbom.cdx.json
+          upload-artifact: 'false'
+
+      - name: Guardar los tres informes
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informes-seguridad
+          path: evidencia/
